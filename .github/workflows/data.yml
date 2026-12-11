@@ -1,0 +1,64 @@
+name: Données
+
+# Daily collection: game data (if dofusdude published a new version), prices of the 13 servers,
+# bundles for the site. State (SQLite price history) and bundles live in the "data" release.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+    inputs:
+      servers:
+        description: 'Serveurs, séparés par des virgules (vide = les 13)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SERVERS: ${{ inputs.servers }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Dernière version dofusdude
+        id: dofusdude
+        run: |
+          version=$(curl -sI https://github.com/dofusdude/dofus3-main/releases/latest | grep -i '^location:' | sed 's#.*/tag/##' | tr -d '\r\n')
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: pipeline/.cache/dofusdude
+          key: dofusdude-${{ steps.dofusdude.outputs.version }}
+
+      - name: Récupérer l'historique des prix
+        run: |
+          mkdir -p pipeline/data
+          gh release download data --pattern farmdex.db --dir pipeline/data || echo "Pas encore d'historique : première collecte."
+
+      - name: Collecter et exporter
+        run: pnpm --filter @farmdex/pipeline run cli all ${SERVERS:+--servers "$SERVERS"}
+
+      - name: Publier dans la release « data »
+        run: |
+          gh release view data > /dev/null 2>&1 || gh release create data --prerelease \
+            --title "Données Farmdex" \
+            --notes "Historique des prix (SQLite) et paquets du site, mis à jour chaque jour par l'action Données."
+          tar -czf pipeline/bundles.tar.gz -C pipeline/out .
+          gh release upload data pipeline/data/farmdex.db pipeline/out/manifest.json pipeline/bundles.tar.gz --clobber

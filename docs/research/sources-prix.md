@@ -2,7 +2,9 @@
 
 *Rapport de phase 0 — 11 décembre 2026.*
 
-## Conclusion
+> **Mise à jour du 11/12/2026** : projet perso, donc pas d'autorisation demandée. Huzounet est collecté chaque jour ; les sources qui interdisent ou bloquent l'accès automatisé ne le sont pas. Voir la [décision 0003](../decisions/0003-sources-prix-autorisations.md) révisée.
+
+## Conclusion (évaluation initiale)
 
 1. **Aucune source de prix n'est utilisable sans autorisation.** Celles qui ont des conditions interdisent la réutilisation ou l'extraction automatisée sans accord écrit. Les autres ne disent rien de leur méthode ni de leurs conditions.
 2. **Plusieurs sites bloquent les agents automatisés** (réponse 403 : MizanBot, Astrub.net, Kamaradar). Je n'ai pas pu les évaluer : il faut les regarder toi-même dans un navigateur.

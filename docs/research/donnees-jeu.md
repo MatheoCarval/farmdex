@@ -41,8 +41,16 @@ Fichiers utiles (127 au total) :
 
 **Autres outils dofusdude** : `doduapi` (encyclopédie en ligne, api.dofusdu.de, GPL-3.0), `dodumap` (conversion en format plus lisible), SDK TypeScript. La documentation en ligne (docs.dofusdu.de) n'a pas pu être lue (page rendue en JavaScript).
 
-## À vérifier en phase 1
+## Constats de la phase 1 (11/12/2026)
 
-- Les identifiants d'objets et de monstres sont-ils identiques à ceux de Huzounet ? Huzounet dit utiliser DofusDB, qui utilise les mêmes ids du jeu : probable, à tester.
+- **Booléens des monstres** : dans les fichiers bruts, `isBoss`, `isMiniBoss`, `isQuestMonster`… sont compactés dans un champ `m_flags`. Décodage déduit statistiquement (H-DATA-01) : bit 2 = boss, bit 3 = archimonstre, bit 4 = monstre de quête.
+- **`items.json`** contient aussi les effets des objets (`EffectInstanceDice`) : on ne garde que les classes `ItemData` et `WeaponData`.
+- **Monstres rencontrables** : 1 748 sur 5 205, c'est-à-dire ceux placés dans une sous-zone, les boss de donjon et leurs archimonstres. Les autres sont des variantes de quête, de tutoriel ou d'événement.
+- **Identifiants** : ceux de dofusdude sont ceux qu'attend Huzounet (2 232 des 3 054 objets suivis ont un prix sur Draconiros).
+- **`random_drop_groups.json`** : contenu d'objets à ouvrir, pas des drops de monstres (H-DROP-08).
+- **Classification** des 590 sous-zones : 279 zones ouvertes, 201 donjons, 52 dimensions, 30 techniques, 11 raids, 8 saisonnières, 6 expéditions, 3 Temporis. 35 groupes de sous-zones ont exactement les mêmes monstres (ex. Marécages d'Amakna et Marécages nauséabonds).
+
+## À vérifier plus tard
+
 - Le type de chacun des 13 serveurs (Classique, Héroïque, Épique…), qui conditionne `temporisDrops` et peut-être d'autres règles.
 - Le sens des critères (`PO`, `PL`, `Qa`, `Sc`, `Mt`, `Ms`, `Pj`, `CU`, `DD`, `PB`, `Pm`, `Sv`, `HS`, `HA`…).

@@ -1,6 +1,8 @@
 # 0002 — Données de jeu : dofusdude au lieu de DofusDB
 
-*Statut : proposée, en attente de ta validation — 11/12/2026.*
+*Statut : acceptée — 11/12/2026.*
+
+> Tu as proposé de garder DofusDB malgré tout, puisque le projet est perso. Je ne l'ai pas fait : sa licence interdit spécifiquement de rendre ses données disponibles à un agent IA, ce que je suis. dofusdude fournit exactement les mêmes données, donc cela ne coûte rien au projet.
 
 ## Contexte
 

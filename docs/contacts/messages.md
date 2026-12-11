@@ -1,5 +1,7 @@
 # Messages aux propriétaires des sources
 
+> **Facultatif** depuis le 11/12/2026 (projet perso, [décision 0003](../decisions/0003-sources-prix-autorisations.md)). À garder si le site devient public un jour.
+
 À envoyer toi-même. Remplace `<pseudo>` par ton pseudo. Chaque message précise que le site est développé avec un assistant IA : certaines sources y sont sensibles (DofusTeam interdit l'entraînement d'IA, DofusDB exclut les projets faits par IA). Mieux vaut le dire d'emblée que voir l'accord retiré plus tard. Tu peux retirer cette phrase si tu préfères.
 
 Archive chaque réponse dans `docs/contacts/autorisations.md` : date, source, personne, conditions.

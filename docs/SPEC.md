@@ -59,15 +59,15 @@ Voir [sources-prix.md](research/sources-prix.md) et la [décision 0003](decision
 | Source | État |
 |---|---|
 | Saisie perso | Phase 3. Source prioritaire quand elle est récente |
-| Huzounet | Adaptateur en phase 1, **activé après autorisation** |
-| DofusTeam, KamaMaster | Autorisation à demander |
-| MizanBot | Exclu tant que la méthode de collecte n'est pas connue |
-| Astrub.net, Kamaradar | À évaluer par toi (ils bloquent les agents) |
+| Huzounet | **Collecté chaque jour** (13 serveurs) depuis la phase 1 |
+| KamaMaster | Candidat pour les runes (brisage), pas d'API connue |
+| DofusTeam | Non collecté : ses CGU interdisent l'extraction automatisée |
+| MizanBot, Astrub.net, Kamaradar | Non collectés : ils bloquent l'accès automatisé |
 | Metamob | Pas de prix ; archimonstres en phase 6 (API avec clé) |
 
 ### 3.4 Règles d'usage (obligatoires)
 
-- Autorisation écrite avant toute collecte automatisée ou republication d'une source non officielle.
+- Projet perso : pas d'autorisation demandée ([décision 0003](decisions/0003-sources-prix-autorisations.md)), mais pas de collecte sur les sites qui l'interdisent ou la bloquent.
 - Au plus 1 requête par seconde et par source, cache, User-Agent `Farmdex/<version> (+https://github.com/MatheoCarval/farmdex)`.
 - **Interdit** : tout ce qui lit ou automatise le client Dofus (sniffer, lecture mémoire, bot, macro). Relevés perso uniquement par saisie manuelle.
 - Les sites qui refusent les agents IA ne sont jamais lus par l'assistant.
@@ -179,7 +179,10 @@ Plusieurs profils locaux (localStorage), partageables par URL ou export JSON. Ch
 
 Thème clair et sombre, responsive (utilisable sur téléphone en jeu), filtres instantanés avec l'état dans l'URL, recherche `Ctrl+K`, nombres au format français avec unités (kamas, /h, /combat, /monstre), infobulle de définition pour chaque indicateur, « Pourquoi ? » sur chaque gros chiffre, palette lisible par les daltoniens avec vue tableau, squelettes de chargement, erreurs gérées par bloc, PWA en option.
 
-## 9. Données et stockage
+## 9. Données et stockage **[modifié]**
+
+Voir la [décision 0005](decisions/0005-stockage-publication.md) : données de jeu normalisées en JSON versionné, historique des prix dans SQLite (`node:sqlite`, sans Drizzle), publication dans la release GitHub `data`. Les tables ci-dessous restent la cible logique ; seules `price_observations`, `source_health` et `meta` sont dans SQLite.
+
 
 Tables SQLite (Drizzle) : `game_versions`, `servers`, `sources`, `items`, `item_types`, `recipes`, `recipe_ingredients`, `monsters`, `monster_grades`, `monster_drops`, `areas`, `super_areas`, `subareas`, `subarea_monsters` (avec `weight`), `map_positions`, `dungeons`, `dungeon_rooms`, `price_observations`, `price_estimates`, `source_health`.
 
@@ -205,7 +208,7 @@ Site de fan non commercial, « non affilié à Ankama », crédits visibles. Aut
 | Phase | Contenu | Fini quand |
 |---|---|---|
 | 0 — Cadrage | Questions, recherche, squelette, CI | Rapports écrits, inconnues paramétrées, `pnpm test` vert |
-| 1 — Données | Adaptateur dofusdude, SQLite, adaptateur Huzounet (désactivé), exports, Action planifiée ([plan](plan/phases-0-1.md)) | Export complet et validé des données de jeu, produit automatiquement ; prix des sources autorisées avec historique |
+| 1 — Données | Adaptateur dofusdude, SQLite, adaptateur Huzounet, exports, Action planifiée ([plan](plan/phases-0-1.md)) | Export complet et validé, produit automatiquement chaque jour, avec l'historique des prix |
 | 2 — Moteur v1 | Prix robustes, `linear-legacy` puis `dofus3-v1`, valeurs de monstre et de zone, traces | Cohérence avec le prototype ; 5 relevés de calibrage reproduits à ±1 point |
 | 3 — Site minimal | Profil, explorateur, fiches lieu, monstre et objet, saisie de prix, méthodologie | Meilleur spot trouvé en moins de 30 s ; chaque chiffre a son « Pourquoi ? » |
 | 4 — Carte | Grille vectorielle, choroplèthe, couches, panneau | |

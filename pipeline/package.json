@@ -7,9 +7,15 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "cli": "node src/cli.ts",
+    "game": "node src/cli.ts game",
+    "prices": "node src/cli.ts prices",
+    "export": "node src/cli.ts export",
+    "collect": "node src/cli.ts all"
   },
   "dependencies": {
-    "@farmdex/schema": "workspace:*"
+    "@farmdex/schema": "workspace:*",
+    "zod": "^4.6.7"
   }
 }

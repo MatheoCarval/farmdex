@@ -1,21 +1,18 @@
-# 0003 — Sources de prix : autorisation d'abord, saisie perso en premier
+# 0003 — Sources de prix
 
-*Statut : acceptée — 11/12/2026.*
+*Statut : acceptée — 11/12/2026, révisée le même jour (projet perso).*
 
 ## Contexte
 
-Le dépôt est public et le site le sera aussi. Les sources de prix évaluées ([rapport](../research/sources-prix.md)) n'ont pas d'API officielle, et celles qui ont des conditions interdisent la réutilisation ou l'extraction automatisée sans accord écrit.
+Première version : chaque source restait désactivée tant que son propriétaire n'avait pas donné son accord écrit. Tu as tranché : **c'est un projet perso, pas besoin d'autorisation**.
 
 ## Décision
 
-1. **Chaque adaptateur de prix a un drapeau `enabled`, à `false` par défaut.** Il passe à `true` seulement quand l'autorisation écrite du propriétaire est obtenue. L'accord est archivé dans `docs/contacts/autorisations.md` (date, personne, conditions).
-2. Les adaptateurs sont **développés et testés sur des réponses enregistrées** (fixtures). Les fixtures ne contiennent que quelques objets, anonymisés si besoin. Aucune collecte en masse avant l'accord.
-3. La **saisie de prix perso** (manuelle, dans le site) est la première source de prix. Elle est stockée dans le navigateur, exportable en JSON.
-4. **MizanBot est exclu** tant qu'on ne sait pas comment ses données sont collectées. Des bots en jeu seraient incompatibles avec nos règles.
-5. L'assistant (Claude) ne lit jamais les sites qui bloquent les agents IA (robots.txt ou 403). Leur évaluation est faite à la main par toi.
-6. Règles de collecte, une fois l'accord obtenu : au plus 1 requête par seconde et par source, User-Agent `Farmdex/<version> (+https://github.com/MatheoCarval/farmdex)`, cache de 6 h minimum, et le respect de toute condition posée par la source.
-
-## Conséquences
-
-- La phase 1 produit un export complet des **données de jeu**. L'export des **prix** ne contient d'abord que les prix saisis à la main, puis ceux des sources autorisées.
-- Le critère de fin de la phase 1 (« export Draconiros complet avec historique des prix ») dépend de la réponse de Huzounet. Voir le [plan](../plan/phases-0-1.md).
+1. **Huzounet est activé** : collecte quotidienne des 13 serveurs, au plus 1 requête par seconde, User-Agent `Farmdex/<version> (+https://github.com/MatheoCarval/farmdex)`. Les objets suivis sont ceux que lâchent les monstres, les clés de donjon et leurs ingrédients (3 054 objets avec les données 3.8.4.8, soit 62 requêtes par serveur).
+2. La **saisie de prix perso** reste une source : fichier JSON exporté par le site, réimporté par `cli import-manual`.
+3. **Non collectées**, parce qu'elles interdisent ou bloquent l'accès automatisé :
+   - DofusTeam : ses CGU interdisent l'extraction automatisée et son robots.txt bloque les robots IA ;
+   - MizanBot, Astrub.net, Kamaradar : réponse 403 aux accès automatisés.
+   Si l'une d'elles ouvre une API ou un export, il suffira d'ajouter un adaptateur.
+4. Les messages de [docs/contacts/messages.md](../contacts/messages.md) restent disponibles si un jour le site devient public, mais ils ne sont plus nécessaires.
+5. Chaque collecte enregistre son état par source et par serveur (`source_health`) : couverture, nouveaux relevés, rejets. Une baisse de couverture de plus de 20 points ou un changement de format déclenche une alerte dans l'action GitHub.

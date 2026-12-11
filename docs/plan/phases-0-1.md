@@ -2,56 +2,48 @@
 
 *Mis à jour le 11/12/2026.*
 
-## Phase 0 — Cadrage
+## Phase 0 — Cadrage : terminée
 
 | # | Tâche | État |
 |---|---|---|
 | 0.1 | Questions de départ posées et réponses consignées ([0004](../decisions/0004-cadrage.md)) | fait |
 | 0.2 | Rapport formule de drop ([formule-drop.md](../research/formule-drop.md)) | fait |
 | 0.3 | Rapport formule d'XP ([formule-xp.md](../research/formule-xp.md)) | fait |
-| 0.4 | Rapport sources de prix ([sources-prix.md](../research/sources-prix.md)) | fait, 3 sites à évaluer par toi |
-| 0.5 | Rapport données de jeu ([donnees-jeu.md](../research/donnees-jeu.md)) ; DofusDB remplacé par dofusdude | fait, décision [0002](../decisions/0002-donnees-jeu-dofusdude.md) à valider |
+| 0.4 | Rapport sources de prix ([sources-prix.md](../research/sources-prix.md)) | fait |
+| 0.5 | Rapport données de jeu ([donnees-jeu.md](../research/donnees-jeu.md)) ; DofusDB remplacé par dofusdude ([0002](../decisions/0002-donnees-jeu-dofusdude.md)) | fait |
 | 0.6 | Rapport carte ([carte.md](../research/carte.md)) | fait |
-| 0.7 | Rapport données manquantes ([donnees-manquantes.md](../research/donnees-manquantes.md)) et [hypothèses](../hypotheses.md) | fait |
-| 0.8 | `CLAUDE.md`, `docs/SPEC.md`, décisions 0001 à 0004 | fait |
-| 0.9 | Squelette du monorepo (web, engine, schema, pipeline), CI GitHub Actions | fait |
-| 0.10 | Messages aux sources ([messages.md](../contacts/messages.md)) | rédigés, **à envoyer par toi** |
-| 0.11 | Choix de la licence du code | **à décider par toi** |
+| 0.7 | Données manquantes ([donnees-manquantes.md](../research/donnees-manquantes.md)) et [hypothèses](../hypotheses.md) | fait |
+| 0.8 | `CLAUDE.md`, `docs/SPEC.md`, décisions | fait |
+| 0.9 | Squelette du monorepo, CI GitHub Actions | fait |
+| 0.10 | Messages aux sources | facultatifs (projet perso) |
+| 0.11 | Licence du code | **à décider par toi** (proposition : GPL-3.0) |
 
-**Fini quand** : rapports écrits ✔, chaque inconnue a un paramètre et un défaut ✔, `pnpm test` passe ✔ (en local et en CI).
+## Phase 1 — Données : terminée
 
-## Phase 1 — Données
+| # | Tâche | État | Où |
+|---|---|---|---|
+| 1.1 | Schémas Zod des données de jeu et des paquets | fait | `packages/schema/src/game.ts`, `bundles.ts` |
+| 1.2 | Adaptateur dofusdude : dernière version par redirection, téléchargement en cache, parseur Unity, normalisation, textes FR | fait | `pipeline/src/sources/dofusdude/` |
+| 1.3 | Fixtures réelles (6 monstres, 13 sous-zones, 4 donjons) et tests ; arrêt net si le format change | fait | `__fixtures__/3.8.4.8/`, `normalize.test.ts` |
+| 1.4 | Table des critères de drop | partiel : codes sûrs (`ST`) ou déduits (`PL`, `PO`, `Q*`, `Pj`), les autres « inconnus » | `pipeline/src/game/criteria.ts` |
+| 1.5 | Étude de `random_drop_groups.json` | fait : contenu d'objets à ouvrir, pas des drops (H-DROP-08) | [donnees-jeu.md](../research/donnees-jeu.md) |
+| 1.6 | Type de chacun des 13 serveurs | **reporté** : absent des données, H-SRV-01 inchangée | — |
+| 1.7 | SQLite | fait, `node:sqlite` sans Drizzle ([0005](../decisions/0005-stockage-publication.md)) | `pipeline/src/db/store.ts` |
+| 1.8 | Classification des lieux et regroupement des listes de monstres identiques | fait | `pipeline/src/game/classify.ts` |
+| 1.9 | `price_observations`, normalisation, rejet du bruit ≤ 1 kama | fait | `store.ts`, `huzounet/index.ts` |
+| 1.10 | Adaptateur Huzounet (50 objets par requête, 1 requête/s, nouvelles tentatives) | fait, **activé** | `pipeline/src/sources/huzounet/` |
+| 1.11 | Import des prix saisis à la main | fait | `pipeline/src/sources/manual/`, `cli import-manual` |
+| 1.12 | `source_health` : couverture, alerte si baisse de plus de 20 points ou changement de format | fait | `pipeline/src/collect.ts` |
+| 1.13 | Export : paquets par version et par tranche de niveau, gzip, manifeste SHA-256, validation Zod | fait | `pipeline/src/export/bundles.ts` |
+| 1.14 | Action quotidienne : version dofusdude, prix des 13 serveurs, export, publication dans la release `data` | fait | `.github/workflows/data.yml` |
+| 1.15 | Taille | fait : 0,70 Mo pour les données de jeu et les prix de Draconiros | résumé de l'action |
 
-Objectif : un export complet et validé des données de jeu, versionné, et l'infrastructure des prix prête à recevoir les sources autorisées.
+**Résultats sur la version 3.8.4.8** :
+- 1 748 monstres rencontrables, 12 218 lignes de drop, 590 sous-zones, 207 donjons, 7 951 objets, 4 768 recettes, 15 685 maps.
+- Draconiros : 2 232 des 3 054 objets suivis ont un prix, 5 238 relevés du 24/09 au 11/12/2026.
 
-### 1A. Données de jeu (dofusdude)
+**Reste ouvert** : types de serveurs (H-SRV-01), sens complet des critères, `globalDrops` et `temporisDrops` pas encore exportés (exclus par défaut de toute façon, H-DROP-10).
 
-| # | Tâche | Détail |
-|---|---|---|
-| 1.1 | Schémas Zod des données de jeu | `Monster`, `MonsterGrade` (résistances), `MonsterDrop`, `SubArea`, `Area`, `SuperArea`, `MapPosition`, `Dungeon`, `Item`, `ItemType`, `Recipe`, `GameVersion` |
-| 1.2 | Adaptateur `dofusdude` | Téléchargement d'une release (tag = version du jeu), cache disque, sommes de contrôle, parseur Unity → schémas, textes via `fr.json` |
-| 1.3 | Fixtures et tests de l'adaptateur | Extraits réduits de chaque fichier (quelques monstres, sous-zones) ; test d'alerte si le format change |
-| 1.4 | Table de traduction des critères de drop | `PO`, `PL`, `Qa`, `Qo`, `Qf`, `Qs`, `Sc`, `Mt`, `Ms`, `Pj`, `CU`, `DD`, `PB`, `Pm`, `Sv`, `HS`, `HA`… → libellé FR et catégorie (quête, niveau, objet, métier, événement) |
-| 1.5 | Étude de `random_drop_groups.json` | Comprendre les équipements aléatoires de la 3.4. Met à jour H-DROP-08 |
-| 1.6 | Correspondance des 13 serveurs et de leur type | Met à jour H-SRV-01 |
-| 1.7 | Base SQLite (Drizzle) | Tables de la SPEC §9. Chargement d'une version du jeu, idempotent |
-| 1.8 | Classification des lieux | Zone ouverte, donjon, expédition, saisonnière, dimension ; regroupement des sous-zones aux listes de monstres identiques |
+## Suite : phase 2 — Moteur v1
 
-### 1B. Prix
-
-| # | Tâche | Détail |
-|---|---|---|
-| 1.9 | Interface `PriceSource` et table `price_observations` | Normalisation en prix unitaire, taille de lot gardée, bruit ≤ 1 kama rejeté |
-| 1.10 | Adaptateur Huzounet | Lots de 50 objets, 1 requête/s, `enabled: false` ; tests sur fixtures |
-| 1.11 | Format d'import des prix saisis à la main | JSON exporté par le site, rechargeable dans le pipeline |
-| 1.12 | `source_health` | Couverture, fraîcheur, alerte en cas de chute de couverture ou de changement de format |
-
-### 1C. Export et automatisation
-
-| # | Tâche | Détail |
-|---|---|---|
-| 1.13 | Export des paquets | Par serveur et par version du jeu, découpés par plage de niveau, gzip, manifeste (dates, sommes de contrôle), validation Zod |
-| 1.14 | Action GitHub planifiée | Vérifie chaque jour s'il y a une nouvelle version dofusdude ; collecte des prix des sources activées toutes les 6 h ; publie les paquets (Releases ou branche `data`) |
-| 1.15 | Taille et performance | Objectif : un serveur en quelques Mo compressés. Mesure dans la CI |
-
-**Fini quand** : un export complet et validé des données de jeu est produit automatiquement. Les prix contiennent les sources autorisées, avec leur historique. Si Huzounet n'a pas répondu, la phase 1 se termine avec les données de jeu et les prix saisis à la main, et l'adaptateur Huzounet attend son activation.
+Prix robustes (médiane pondérée, MAD, p25/p75, confiance), modèles de drop `linear-legacy` puis `dofus3-v1`, valeur d'un monstre et d'une zone, traces. Pour la fin de phase, il faut tes relevés de calibrage en jeu ([protocole](../research/formule-drop.md#5-protocole-de-calibrage-à-faire-en-jeu)).

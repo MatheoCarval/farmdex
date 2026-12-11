@@ -15,7 +15,7 @@ Statuts : `hypothèse` · `calibré` (par relevés en jeu) · `confirmé` (sourc
 | H-DROP-05 | Niveau de référence pour l'écart : niveau du personnage contre niveau du grade du monstre | — | hypothèse | Plusieurs variantes possibles (plus haut de l'équipe, moyenne des monstres) |
 | H-DROP-06 | Courbe ou plafond de la PP | aucun plafond | hypothèse | Une « limite à 400 » est citée sans source vérifiable |
 | H-DROP-07 | Répartition des drops limités | `independent-capped` | hypothèse | Sources contradictoires (2014 : la plus haute PP d'abord ; 2026 : tirages relancés) |
-| H-DROP-08 | Équipements aléatoires de la 3.4 (`random_drop_groups`) | exclus | hypothèse | Mécanique pas encore étudiée |
+| H-DROP-08 | Équipements aléatoires de la 3.4 | exclus | hypothèse | Absents des données du client : `random_drop_groups.json` décrit le contenu d'objets à ouvrir (2 objets par groupe en moyenne), pas des drops de monstres. Mécanique probablement côté serveur |
 | H-DROP-09 | Drops `specificDropCoefficient` avec `ST=2` | ignorés en PvM | confirmé (données) | `ST=2` = « Combat Kolizeum » d'après `server_game_types.json` |
 | H-DROP-10 | Drops `globalDrops`, drops avec critères, `temporisDrops` | exclus par défaut, interrupteur | hypothèse | Événements, quêtes, conditions personnelles |
 
@@ -26,6 +26,12 @@ Statuts : `hypothèse` · `calibré` (par relevés en jeu) · `confirmé` (sourc
 | H-XP-01 | Part de l'XP d'un membre = son niveau ÷ somme des niveaux des membres comptés (niveau > 1/3 du plus haut) | — | hypothèse | Règle du tiers : devblog 2011 ; la part au prorata du niveau est déduite |
 | H-XP-02 | Multiplicateur selon la taille de l'équipe | 1 pour toutes les tailles | hypothèse | Table non sourcée, à calibrer avec l'aperçu en jeu |
 | H-XP-03 | Pénalité d'écart de niveau équipe / monstres | 1 jusqu'à 10 %, puis −1 % par % d'écart (plancher 0,1) | hypothèse | Règle des 10 % : devblog 2011 ; la pente est inventée et doit être calibrée |
+
+## Données de jeu
+
+| Id | Paramètre | Défaut | Statut | Justification |
+|---|---|---|---|---|
+| H-DATA-01 | Décodage de `m_flags` des monstres : bit 2 = boss, bit 3 = archimonstre, bit 4 = monstre de quête | — | hypothèse forte | Déduit des données : bit 2 présent chez 100 % des boss de donjon et 1 % des autres ; bit 3 chez 100 % des archimonstres et 0 % des autres ; bit 4 chez 98 % des monstres des races « Monstres de quête » |
 
 ## Zones et combats
 
