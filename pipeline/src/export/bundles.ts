@@ -13,6 +13,7 @@ import {
   PricesBundleSchema,
   levelBandOf,
   type GameData,
+  type ImageSetSummary,
   type Manifest,
   type ManifestFile,
   type PriceRow,
@@ -119,6 +120,7 @@ export function buildManifest(
   prices: readonly ServerPrices[],
   files: readonly (BundleFile & { bytes: number; sha256: string })[],
   generatedAt: string,
+  images?: { monsters: ImageSetSummary; items: ImageSetSummary },
 ): Manifest {
   return ManifestSchema.parse({
     schemaVersion: BUNDLE_SCHEMA_VERSION,
@@ -132,6 +134,7 @@ export function buildManifest(
       ...(band !== undefined ? { band } : {}),
       ...(server !== undefined ? { server } : {}),
     })),
+    ...(images ? { images } : {}),
     prices: prices.map(({ server, observations }) => ({
       server,
       observations: observations.length,
@@ -150,6 +153,7 @@ export async function writeBundles(
   game: GameData,
   prices: readonly ServerPrices[],
   generatedAt: string = new Date().toISOString(),
+  images?: { monsters: ImageSetSummary; items: ImageSetSummary },
 ): Promise<Manifest> {
   const written = [];
   for (const file of buildBundles(game, prices, generatedAt)) {
@@ -163,7 +167,7 @@ export async function writeBundles(
       sha256: createHash('sha256').update(bytes).digest('hex'),
     });
   }
-  const manifest = buildManifest(game, prices, written, generatedAt);
+  const manifest = buildManifest(game, prices, written, generatedAt, images);
   await writeFile(path.join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
 }

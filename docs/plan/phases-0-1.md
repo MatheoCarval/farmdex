@@ -37,6 +37,7 @@
 | 1.13 | Export : paquets par version et par tranche de niveau, gzip, manifeste SHA-256, validation Zod | fait | `pipeline/src/export/bundles.ts` |
 | 1.14 | Action quotidienne : version dofusdude, prix des 13 serveurs, export, publication dans la release `data` | fait | `.github/workflows/data.yml` |
 | 1.15 | Taille | fait : 0,70 Mo pour les données de jeu et les prix de Draconiros | résumé de l'action |
+| 1.16 | Images des monstres (128 px) et des objets (64 px) en WebP, depuis les archives dofusdude | fait : 1 137 + 6 794 images, 15,8 Mo, aucune manquante | `pipeline/src/images.ts` |
 
 **Résultats sur la version 3.8.4.8** :
 - 1 748 monstres rencontrables, 12 218 lignes de drop, 590 sous-zones, 207 donjons, 7 951 objets, 4 768 recettes, 15 685 maps.

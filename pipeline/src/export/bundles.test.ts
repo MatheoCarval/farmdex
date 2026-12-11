@@ -7,6 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import {
   CoreBundleSchema,
   LEVEL_BANDS,
+  ManifestSchema,
   MonstersBundleSchema,
   PricesBundleSchema,
   type GameData,
@@ -55,6 +56,10 @@ beforeAll(async () => {
 });
 
 describe('buildBundles', () => {
+  it('keeps the gfxId of each monster for its image', () => {
+    expect(game.monsters.find((m) => m.id === 763)?.gfxId).toBe(427);
+  });
+
   it('puts every monster in exactly one level band', () => {
     const files = buildBundles(game, prices, GENERATED_AT);
     const monsterBundles = files.filter((f) => f.kind === 'monsters');
@@ -84,8 +89,13 @@ describe('writeBundles', () => {
   it('writes gzip files whose size and SHA-256 match the manifest', async () => {
     const dir = await mkdtemp(path.join(os.tmpdir(), 'farmdex-export-'));
     try {
-      const manifest = await writeBundles(dir, game, prices, GENERATED_AT);
+      const images = {
+        monsters: { dir: 'img/monsters', size: 128, count: 6, bytes: 12_000, missing: [] },
+        items: { dir: 'img/items', size: 64, count: 71, bytes: 90_000, missing: [7904] },
+      };
+      const manifest = await writeBundles(dir, game, prices, GENERATED_AT, images);
       expect(manifest.gameVersion).toBe('3.8.4.8');
+      expect(ManifestSchema.parse(manifest).images).toEqual(images);
       expect(manifest.prices[0]).toMatchObject({
         server: 295,
         observations: 2,

@@ -198,6 +198,7 @@ export function normalizeGameData(
     .map((m) => ({
       id: m.id,
       name: text(m.nameId),
+      gfxId: Math.max(0, m.gfxId),
       raceId: m.race,
       isBoss: hasBit(m.m_flags, MONSTER_FLAG_BITS.isBoss),
       isMiniBoss: hasBit(m.m_flags, MONSTER_FLAG_BITS.isMiniBoss),

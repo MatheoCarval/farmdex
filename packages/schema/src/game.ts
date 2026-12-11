@@ -47,6 +47,8 @@ export type MonsterDrop = z.infer<typeof MonsterDropSchema>;
 export const MonsterSchema = z.object({
   id: positiveId,
   name: z.string(),
+  /** Graphic id; the image is `img/monsters/<gfxId>.webp`. */
+  gfxId: z.number().int().nonnegative(),
   raceId: z.number().int(),
   isBoss: z.boolean(),
   /** Archmonster (decoded from m_flags bit 3, hypothesis H-DATA-01). */
@@ -123,6 +125,7 @@ export const ItemSchema = z.object({
   name: z.string(),
   typeId: z.number().int(),
   level: z.number().int().nonnegative(),
+  /** The image is `img/items/<iconId>.webp`. */
   iconId: z.number().int().nonnegative(),
   itemSetId: positiveId.nullable(),
   /** Price paid by NPC shops (game data `price`). */

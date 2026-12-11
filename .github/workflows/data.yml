@@ -45,7 +45,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: pipeline/.cache/dofusdude
-          key: dofusdude-${{ steps.dofusdude.outputs.version }}
+          key: dofusdude-img-${{ steps.dofusdude.outputs.version }}
 
       - name: Récupérer l'historique des prix
         run: |

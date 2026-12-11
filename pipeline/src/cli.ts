@@ -7,6 +7,7 @@ import { paths, PRICE_EXPORT_WINDOW_DAYS } from './config.ts';
 import { PriceStore } from './db/store.ts';
 import { writeBundles } from './export/bundles.ts';
 import { currentGameVersion, loadGameData, saveGameData } from './game/store.ts';
+import { writeImages } from './images.ts';
 import { createDofusdudeSource } from './sources/dofusdude/index.ts';
 import { parseManualPrices } from './sources/manual/index.ts';
 import { createPriceSources } from './sources/registry.ts';
@@ -17,14 +18,15 @@ Commandes :
   game            Télécharge la dernière version dofusdude (si nouvelle) et normalise les données de jeu
   prices          Collecte les prix des sources activées
   import-manual   Importe un fichier de prix saisis à la main (--file)
-  export          Écrit les paquets du site et le manifeste dans out/
+  export          Écrit les paquets du site, les images (WebP) et le manifeste dans out/
   all             game, puis prices, puis export
 
 Options :
   --servers 295,351   Serveurs (par défaut : les 13)
   --limit N           Limite le nombre d'objets collectés (tests)
   --force             Renormalise même si la version n'a pas changé
-  --file chemin       Fichier pour import-manual`;
+  --file chemin       Fichier pour import-manual
+  --no-images         export sans les images`;
 
 const log = (msg: string) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${msg}`);
 const dbFile = () => path.join(paths.data, 'farmdex.db');
@@ -92,7 +94,7 @@ async function commandImportManual(file: string | undefined): Promise<void> {
   }
 }
 
-async function commandExport(servers: ServerId[]): Promise<void> {
+async function commandExport(servers: ServerId[], noImages: boolean): Promise<void> {
   const game = await loadGameData(paths.data);
   const since = new Date(Date.now() - PRICE_EXPORT_WINDOW_DAYS * 86_400_000).toISOString();
   const store = new PriceStore(dbFile());
@@ -105,7 +107,8 @@ async function commandExport(servers: ServerId[]): Promise<void> {
   } finally {
     store.close();
   }
-  const manifest = await writeBundles(paths.out, game, prices);
+  const images = noImages ? undefined : await writeImages(game, paths.cache, paths.out, log);
+  const manifest = await writeBundles(paths.out, game, prices, undefined, images);
   const total = manifest.files.reduce((n, f) => n + f.bytes, 0);
   log(
     `export ${manifest.gameVersion} : ${manifest.files.length} fichiers, ${(total / 1e6).toFixed(2)} Mo`,
@@ -114,6 +117,14 @@ async function commandExport(servers: ServerId[]): Promise<void> {
   await summary([
     `### Export ${manifest.gameVersion} — ${(total / 1e6).toFixed(2)} Mo compressés`,
     '',
+    ...(manifest.images
+      ? [
+          `Images : ${manifest.images.monsters.count} monstres, ${manifest.images.items.count} objets ` +
+            `(${((manifest.images.monsters.bytes + manifest.images.items.bytes) / 1e6).toFixed(1)} Mo), ` +
+            `${manifest.images.monsters.missing.length + manifest.images.items.missing.length} manquantes.`,
+          '',
+        ]
+      : []),
     '| Serveur | Relevés (180 j) | Objets cotés | Dernier relevé |',
     '|---|---|---|---|',
     ...manifest.prices.map(
@@ -146,6 +157,7 @@ async function main(): Promise<void> {
       limit: { type: 'string' },
       force: { type: 'boolean', default: false },
       file: { type: 'string' },
+      'no-images': { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -161,11 +173,11 @@ async function main(): Promise<void> {
     case 'import-manual':
       return commandImportManual(values.file);
     case 'export':
-      return commandExport(servers);
+      return commandExport(servers, values['no-images']);
     case 'all':
       await commandGame(values.force);
       await commandPrices(servers, limit);
-      return commandExport(servers);
+      return commandExport(servers, values['no-images']);
     default:
       console.log(USAGE);
       if (!values.help) process.exitCode = 1;

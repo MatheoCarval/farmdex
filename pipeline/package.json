@@ -16,6 +16,8 @@
   },
   "dependencies": {
     "@farmdex/schema": "workspace:*",
+    "sharp": "^0.35.6",
+    "tar": "^8.1.7",
     "zod": "^4.6.7"
   }
 }

@@ -40,6 +40,7 @@ export const RawDropSchema = z.object({
 export const RawMonsterSchema = z.object({
   id: int,
   nameId: int,
+  gfxId: int,
   race: int,
   m_flags: int,
   correspondingMiniBossId: int,
@@ -139,6 +140,12 @@ export const RAW_FILES = {
 } as const;
 
 export type RawFileKey = keyof typeof RAW_FILES;
+
+/** Image archives: monsters are named `<gfxId>-128.png`, items `<iconId>-64.png`. */
+export const IMAGE_ARCHIVES = {
+  monsters: { file: 'monster_images_128.tar.gz', size: 128 },
+  items: { file: 'items_images_64.tar.gz', size: 64 },
+} as const;
 
 /** Every file the adapter downloads from a release. */
 export const RELEASE_FILES = [...Object.values(RAW_FILES).map((f) => f.file), 'fr.json'] as const;

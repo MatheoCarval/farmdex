@@ -42,7 +42,7 @@ npx pnpm build          # build the web app
 # pipeline (Node runs the .ts files directly, no build step)
 npx pnpm --filter @farmdex/pipeline run cli game      # download + normalize latest dofusdude version
 npx pnpm --filter @farmdex/pipeline run cli prices --servers 295   # collect prices (all 13 by default)
-npx pnpm --filter @farmdex/pipeline run cli export    # bundles + manifest in pipeline/out/
+npx pnpm --filter @farmdex/pipeline run cli export    # bundles, WebP images, manifest in pipeline/out/ (--no-images to skip)
 npx pnpm --filter @farmdex/pipeline run collect       # game + prices + export
 ```
 

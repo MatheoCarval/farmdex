@@ -104,11 +104,23 @@ export const ManifestFileSchema = z.object({
 });
 export type ManifestFile = z.infer<typeof ManifestFileSchema>;
 
+const ImageSetSummarySchema = z.object({
+  /** Folder relative to the bundle root, e.g. `img/monsters`. */
+  dir: z.string(),
+  size: z.number().int().positive(),
+  count: z.number().int().nonnegative(),
+  bytes: z.number().int().nonnegative(),
+  /** Ids (gfxId / iconId) wanted but absent from the archive. */
+  missing: z.array(z.number().int()),
+});
+export type ImageSetSummary = z.infer<typeof ImageSetSummarySchema>;
+
 export const ManifestSchema = z.object({
   schemaVersion: z.literal(BUNDLE_SCHEMA_VERSION),
   generatedAt: z.iso.datetime(),
   gameVersion: z.string(),
   files: z.array(ManifestFileSchema),
+  images: z.object({ monsters: ImageSetSummarySchema, items: ImageSetSummarySchema }).optional(),
   prices: z.array(
     z.object({
       server: ServerIdSchema,
