@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+# pipeline working data (downloaded game data, SQLite, exports)
+pipeline/.cache/
+pipeline/data/
+pipeline/out/
+.DS_Store
+Thumbs.db
