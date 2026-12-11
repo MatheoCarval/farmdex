@@ -12,9 +12,12 @@
     "game": "node src/cli.ts game",
     "prices": "node src/cli.ts prices",
     "export": "node src/cli.ts export",
-    "collect": "node src/cli.ts all"
+    "collect": "node src/cli.ts all",
+    "check": "node src/cli.ts check",
+    "calibrate": "node src/cli.ts calibrate"
   },
   "dependencies": {
+    "@farmdex/engine": "workspace:*",
     "@farmdex/schema": "workspace:*",
     "sharp": "^0.35.6",
     "tar": "^8.1.7",

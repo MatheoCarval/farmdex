@@ -1,0 +1,3 @@
+# Relevés de drop en jeu (clic droit sur un monstre). Protocole : docs/research/formule-drop.md §5.
+# Une ligne par objet relevé. monstre et objet : nom exact ou id. etoiles, challenge, autres : bonus en %, vide = 0.
+date,monstre,niveau_monstre,objet,pp,niveau_perso,pourcentage_affiche,etoiles,challenge,autres,note
